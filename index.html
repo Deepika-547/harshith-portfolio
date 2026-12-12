@@ -311,22 +311,6 @@
   .footer-inner{ max-width:1180px; margin:0 auto; padding:0 clamp(20px,5vw,64px); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
   .footer-inner .mono{ font-size:11px; color:var(--muted-2); }
 
-  /* Modal */
-  .modal-overlay{
-    position:fixed; inset:0; background:rgba(4,6,10,0.78); backdrop-filter:blur(4px);
-    display:none; align-items:center; justify-content:center; z-index:100; padding:20px;
-  }
-  .modal-overlay.open{ display:flex; }
-  .modal-box{ background:var(--panel); border:1px solid var(--border-strong); border-radius:12px; max-width:520px; width:100%; overflow:hidden; }
-  .modal-stage{ height:300px; position:relative; overflow:hidden; background:radial-gradient(circle at 50% 40%, rgba(79,143,251,0.12), transparent 70%); cursor:grab; }
-  .modal-stage:active{ cursor:grabbing; }
-  .modal-stage canvas{ display:block; }
-  #modalControls{ border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
-  .modal-body{ padding:22px 24px 26px; }
-  .modal-body h3{ font-size:18px; margin-bottom:10px; }
-  .modal-body p{ font-size:13.5px; }
-  .modal-close{ float:right; background:none; border:none; color:var(--muted); font-size:20px; line-height:1; padding:4px 8px; }
-
   .reveal{ opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease; }
   .reveal.in{ opacity:1; transform:none; }
   @media (prefers-reduced-motion: reduce){ .reveal{ opacity:1; transform:none; transition:none; } html{ scroll-behavior:auto; } }
@@ -733,24 +717,6 @@
   </div>
 </footer>
 
-<!-- MODAL -->
-<div class="modal-overlay" id="modalOverlay">
-  <div class="modal-box">
-    <div class="modal-stage" id="modalStage"></div>
-    <div class="viewer-controls" id="modalControls">
-      <button class="vbtn" data-act="wire">Wireframe</button>
-      <button class="vbtn" data-act="explode">Explode</button>
-      <button class="vbtn" data-act="spin">Spin</button>
-      <button class="vbtn" data-act="reset">Reset</button>
-    </div>
-    <div class="modal-body">
-      <button class="modal-close" id="modalClose">&times;</button>
-      <h3 id="modalTitle"></h3>
-      <p id="modalDesc"></p>
-    </div>
-  </div>
-</div>
-
 <script>
   document.getElementById('yr').textContent = new Date().getFullYear();
 
@@ -851,6 +817,6 @@
   }
 }
 </script>
-<script type="module" src="assets/js/portfolio3d.js?v=2"></script>
+<script type="module" src="assets/js/portfolio3d.js?v=3"></script>
 </body>
 </html>

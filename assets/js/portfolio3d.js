@@ -445,33 +445,13 @@ function initAll() {
     new Viewer(el, el.dataset.model, { orbit: false, idleSpin: true });
   });
 
-  // Modal viewer — created once, model swapped per open
-  const modalStage = document.getElementById('modalStage');
-  let modalViewer = null;
-  const overlay = document.getElementById('modalOverlay');
-  const mTitle = document.getElementById('modalTitle');
-  const mDesc = document.getElementById('modalDesc');
-
+  // "Open Detail" opens the full project page (project.html?id=<model key>)
   document.querySelectorAll('.open-viewer').forEach((btn) => {
     btn.addEventListener('click', () => {
       const card = btn.closest('.port-card');
-      mTitle.textContent = card.dataset.title;
-      mDesc.textContent = card.dataset.desc;
-      if (modalViewer) modalViewer.dispose();
-      modalStage.innerHTML = '';
-      modalViewer = new Viewer(modalStage, card.dataset.model, { orbit: true });
-      wireButtons(document.getElementById('modalControls'), modalViewer);
-      overlay.classList.add('open');
+      window.location.href = 'project.html?id=' + encodeURIComponent(card.dataset.model);
     });
   });
-
-  const closeModal = () => {
-    overlay.classList.remove('open');
-    if (modalViewer) { modalViewer.dispose(); modalViewer = null; }
-    modalStage.innerHTML = '';
-  };
-  document.getElementById('modalClose').addEventListener('click', closeModal);
-  overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
 }
 
 if (document.readyState === 'loading') {
@@ -479,3 +459,5 @@ if (document.readyState === 'loading') {
 } else {
   initAll();
 }
+
+export { Viewer, wireButtons };

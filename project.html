@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project — Thota Sai Harshith</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/project.css?v=1">
+</head>
+<body>
+<div class="bg-grid"></div>
+
+<nav>
+  <div class="nav-inner">
+    <a class="brand" href="index.html">
+      <div class="brand-mark">TS</div>
+      <div>
+        <div class="brand-name">THOTA SAI HARSHITH</div>
+        <div class="brand-tag">PRECISION IN EVERY DRAWING</div>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html#about">About</a></li>
+      <li><a href="index.html#expertise">Expertise</a></li>
+      <li><a href="index.html#portfolio">Portfolio</a></li>
+      <li><a href="index.html#software">Software</a></li>
+      <li><a href="index.html#contact" class="nav-cta">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="wrap proj" id="proj">
+  <noscript><p>This page needs JavaScript to show the project details and 3D model.</p></noscript>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div class="mono">THOTA SAI HARSHITH · DESIGN ENGINEER</div>
+    <div class="mono">© <span id="yr"></span> · Kakinada, India</div>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+  <button class="lb-btn lb-close" id="lbClose" aria-label="Close">&times;</button>
+  <button class="lb-btn lb-prev" id="lbPrev" aria-label="Previous image">&#8249;</button>
+  <img id="lbImg" alt="">
+  <button class="lb-btn lb-next" id="lbNext" aria-label="Next image">&#8250;</button>
+  <div class="lb-cap" id="lbCap"></div>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "./assets/js/three.module.min.js?v=2" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { Viewer, wireButtons } from './assets/js/portfolio3d.js?v=3';
+import { PROJECTS } from './assets/js/projects-data.js?v=1';
+
+document.getElementById('yr').textContent = new Date().getFullYear();
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const root = document.getElementById('proj');
+const id = new URLSearchParams(location.search).get('id');
+const idx = PROJECTS.findIndex((p) => p.id === id);
+
+if (idx < 0) {
+  document.title = 'Project not found — Thota Sai Harshith';
+  root.innerHTML = '<div class="not-found"><h1>Project not found</h1><p style="margin-bottom:22px">That project link does not match any project.</p><a class="pill-btn" href="index.html#portfolio">&#8249; Back to Projects</a></div>';
+} else {
+  render(PROJECTS[idx], PROJECTS[idx - 1], PROJECTS[idx + 1]);
+}
+
+function normImgs(list, kind) {
+  return (list || []).map((it, i) => {
+    const o = typeof it === 'string' ? { src: it } : it;
+    return { src: o.src, caption: o.caption || '', alt: o.alt || (kind + ' ' + (i + 1)) };
+  });
+}
+
+function specCard(label, lines) {
+  if (!lines || !lines.length) return '';
+  return '<div class="spec-card"><div class="k">' + esc(label) + '</div><div class="v">' + lines.map(esc).join('<br>') + '</div></div>';
+}
+
+function gallery(title, imgs, cls) {
+  if (!imgs.length) return '';
+  const items = imgs.map((im, i) =>
+    '<figure class="gitem" data-g="' + cls + '" data-i="' + i + '" tabindex="0" role="button" aria-label="View ' + esc(im.alt) + ' larger">' +
+    '<img loading="lazy" src="' + esc(im.src) + '" alt="' + esc(im.alt) + '">' +
+    (cls === 'drawings' ? '<figcaption>&#128269; Click to view</figcaption>' : '') +
+    '</figure>').join('');
+  return '<h2>' + esc(title) + '</h2><div class="gallery ' + cls + '">' + items + '</div>';
+}
+
+function render(p, prev, next) {
+  document.title = p.title + ' — Thota Sai Harshith';
+  const photos = normImgs(p.photos, 'Project photo');
+  const drawings = normImgs(p.drawings, 'Drawing');
+
+  const specs = [
+    specCard('Software Used', p.software),
+    specCard('Material', p.material),
+    specCard('Manufacturing Process', p.process),
+    specCard('Deliverables', p.deliverables),
+  ].join('');
+
+  const nextBtn = next
+    ? '<a class="pill-btn" href="project.html?id=' + encodeURIComponent(next.id) + '">Next &#8250;</a>'
+    : '<a class="pill-btn" aria-disabled="true">Next &#8250;</a>';
+  const prevBtn = prev
+    ? '<a class="pill-btn" href="project.html?id=' + encodeURIComponent(prev.id) + '">&#8249; Previous</a>'
+    : '';
+
+  root.innerHTML =
+    '<div class="proj-top"><a class="pill-btn" href="index.html#portfolio">&#8249; Back to Projects</a></div>' +
+    '<div class="proj-head"><span class="proj-cat">' + esc(p.category) + '</span><h1>' + esc(p.title) + '</h1>' +
+    '<div class="proj-file">' + esc(p.file) + (p.site ? ' · ' + esc(p.site) : '') + '</div></div>' +
+    '<section class="proj-overview"><h2>Project Overview</h2><p>' + esc(p.overview) + '</p></section>' +
+    '<div class="viewer" id="viewerPanel">' +
+      '<div class="viewer-stage" id="projStage"><div class="viewer-hint">Drag to orbit · scroll to zoom</div></div>' +
+      '<div class="viewer-controls" id="projControls">' +
+        '<button class="vbtn active" data-act="spin">Auto Rotate</button>' +
+        '<button class="vbtn" data-act="wire">Wireframe</button>' +
+        '<button class="vbtn" data-act="explode">Explode</button>' +
+        '<button class="vbtn" data-act="reset">Reset View</button>' +
+        '<button class="vbtn" id="fsBtn">Full Screen</button>' +
+      '</div></div>' +
+    '<div class="spec-cards">' + specs + '</div>' +
+    gallery('Project Gallery', photos, 'photos') +
+    gallery('Drawing Gallery', drawings, 'drawings') +
+    '<div class="proj-bottom"><a class="pill-btn" href="index.html#portfolio">&#8249; Back to Projects</a><span style="display:flex;gap:10px">' + prevBtn + nextBtn + '</span></div>';
+
+  // 3D viewer: same viewer as the home page, starting in auto-rotate
+  const stage = document.getElementById('projStage');
+  const viewer = new Viewer(stage, p.id, { orbit: true });
+  viewer.group.userData.spinning = true;
+  // Once the model has loaded, frame it from its own size so long or small parts fill the view
+  const frameModel = () => {
+    const box = new THREE.Box3().setFromObject(viewer.group);
+    if (box.isEmpty()) return;
+    const sph = box.getBoundingSphere(new THREE.Sphere());
+    const cam = viewer.camera, ctl = viewer.controls;
+    const half = Math.min(THREE.MathUtils.degToRad(cam.fov / 2), Math.atan(Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.aspect));
+    const dist = (sph.radius / Math.sin(half)) * 1.1;
+    const dir = cam.position.clone().sub(ctl.target).normalize();
+    ctl.target.copy(sph.center);
+    cam.position.copy(sph.center).addScaledVector(dir, dist);
+    ctl.minDistance = dist * 0.15; ctl.maxDistance = dist * 3;
+    cam.near = Math.max(0.01, dist / 200); cam.far = dist * 10; cam.updateProjectionMatrix();
+    ctl.update(); ctl.saveState();               // "Reset View" returns to this framing
+  };
+  if (viewer._loadPromise) viewer._loadPromise.then(frameModel);
+  wireButtons(document.getElementById('projControls'), viewer);
+
+  // Full screen (native where supported, CSS fallback for iOS Safari)
+  const panel = document.getElementById('viewerPanel');
+  const fsBtn = document.getElementById('fsBtn');
+  const setFs = (on) => { fsBtn.textContent = on ? 'Exit Full Screen' : 'Full Screen'; fsBtn.classList.toggle('active', on); };
+  fsBtn.addEventListener('click', () => {
+    if (document.fullscreenElement || panel.classList.contains('fs-fallback')) {
+      if (document.fullscreenElement) document.exitFullscreen();
+      panel.classList.remove('fs-fallback'); setFs(false);
+    } else if (panel.requestFullscreen) {
+      panel.requestFullscreen().catch(() => { panel.classList.add('fs-fallback'); setFs(true); });
+    } else { panel.classList.add('fs-fallback'); setFs(true); }
+  });
+  document.addEventListener('fullscreenchange', () => setFs(!!document.fullscreenElement));
+
+  // Remove any image whose file is missing, so no broken-image icons show
+  root.querySelectorAll('.gitem img').forEach((img) => {
+    img.addEventListener('error', () => {
+      const fig = img.closest('.gitem'); const g = fig.parentElement; fig.remove();
+      if (!g.children.length) { g.previousElementSibling.remove(); g.remove(); }
+    });
+  });
+
+  // Lightbox
+  const lb = document.getElementById('lightbox'), lbImg = document.getElementById('lbImg'), lbCap = document.getElementById('lbCap');
+  const groups = { photos, drawings };
+  let cur = { g: null, i: 0 };
+  const show = () => {
+    const list = groups[cur.g]; const im = list[cur.i];
+    lbImg.src = im.src; lbImg.alt = im.alt; lbCap.textContent = (list.length > 1 ? (cur.i + 1) + ' / ' + list.length : '') + (im.caption ? '  ' + im.caption : '');
+    const multi = list.length > 1;
+    document.getElementById('lbPrev').style.display = multi ? '' : 'none';
+    document.getElementById('lbNext').style.display = multi ? '' : 'none';
+  };
+  const open = (g, i) => { cur = { g, i }; show(); lb.classList.add('open'); };
+  const close = () => lb.classList.remove('open');
+  const step = (d) => { const n = groups[cur.g].length; cur.i = (cur.i + d + n) % n; show(); };
+  root.querySelectorAll('.gitem').forEach((el) => {
+    const go = () => open(el.dataset.g, +el.dataset.i);
+    el.addEventListener('click', go);
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  });
+  document.getElementById('lbClose').addEventListener('click', close);
+  document.getElementById('lbPrev').addEventListener('click', () => step(-1));
+  document.getElementById('lbNext').addEventListener('click', () => step(1));
+  lb.addEventListener('click', (e) => { if (e.target === lb) close(); });
+  document.addEventListener('keydown', (e) => {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1);
+  });
+}
+</script>
+</body>
+</html>
